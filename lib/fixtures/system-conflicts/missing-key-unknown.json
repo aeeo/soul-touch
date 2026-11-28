@@ -1,0 +1,114 @@
+{
+  "name": "四指横滑键在两个域都缺失时按 unknown 处理",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 4,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": true,
+    "durationMilliseconds": 9,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          },
+          "TrackpadThreeFingerHorizSwipeGesture": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          },
+          "TrackpadThreeFingerHorizSwipeGesture": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {
+          "showMissionControlGestureEnabled": {
+            "kind": "boolean",
+            "bool": true
+          },
+          "TrackpadThreeFingerHorizSwipeGesture": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      }
+    },
+    "notes": []
+  },
+  "bindings": [
+    {
+      "id": "switcher",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "left",
+              "right"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    },
+    {
+      "id": "three-horizontal",
+      "enabled": true,
+      "trigger": {
+        "fingers": 3,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "left"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "ctrl+tab"
+      }
+    }
+  ],
+  "expected": {
+    "switcher": {
+      "verdict": "unknown",
+      "blocked": true
+    },
+    "three-horizontal": {
+      "verdict": "noKnownConflict",
+      "blocked": false
+    }
+  }
+}

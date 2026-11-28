@@ -1,0 +1,75 @@
+{
+  "name": "单指区域为 any 时也要评估角落辅助点按；关闭时不算冲突",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 14,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": true,
+    "durationMilliseconds": 7,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadCornerSecondaryClick": {
+            "kind": "integer",
+            "int": 1
+          },
+          "TrackpadRightClick": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadCornerSecondaryClick": {
+            "kind": "integer",
+            "int": 1
+          },
+          "TrackpadRightClick": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {},
+        "error": null
+      }
+    },
+    "notes": []
+  },
+  "bindings": [
+    {
+      "id": "one-tap-any",
+      "enabled": true,
+      "trigger": {
+        "fingers": 1,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": false,
+            "directions": []
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    }
+  ],
+  "expected": {
+    "one-tap-any": {
+      "verdict": "potential",
+      "blocked": true
+    }
+  }
+}

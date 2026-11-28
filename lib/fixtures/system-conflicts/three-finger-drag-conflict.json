@@ -1,0 +1,75 @@
+{
+  "name": "三指拖移开启时三指轻点绑定按未验证映射判 potential",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 1,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": true,
+    "durationMilliseconds": 9,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 1
+          },
+          "TrackpadThreeFingerTapGesture": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 1
+          },
+          "TrackpadThreeFingerTapGesture": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {},
+        "error": null
+      }
+    },
+    "notes": []
+  },
+  "bindings": [
+    {
+      "id": "three-tap",
+      "enabled": true,
+      "trigger": {
+        "fingers": 3,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": false,
+            "directions": []
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    }
+  ],
+  "expected": {
+    "three-tap": {
+      "verdict": "potential",
+      "blocked": true
+    }
+  }
+}

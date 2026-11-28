@@ -1,0 +1,69 @@
+{
+  "name": "快照过期时全 off 的绑定也要按 unknown 暂缓",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 12,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": false,
+    "durationMilliseconds": 9,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {},
+        "error": null
+      }
+    },
+    "notes": [
+      "读取超时，显示的是上一次成功读取的值"
+    ]
+  },
+  "bindings": [
+    {
+      "id": "three-tap",
+      "enabled": true,
+      "trigger": {
+        "fingers": 3,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": false,
+            "directions": []
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+c"
+      }
+    }
+  ],
+  "expected": {
+    "three-tap": {
+      "verdict": "unknown",
+      "blocked": true
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "name": "系统按压绑定命中 Force Click 设置",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 7,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": true,
+    "durationMilliseconds": 9,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          },
+          "ForceSuppressed": {
+            "kind": "boolean",
+            "bool": false
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          },
+          "ForceSuppressed": {
+            "kind": "boolean",
+            "bool": false
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {},
+        "error": null
+      }
+    },
+    "notes": []
+  },
+  "bindings": [
+    {
+      "id": "hard-press",
+      "enabled": true,
+      "trigger": {
+        "fingers": 3,
+        "region": "any",
+        "operations": [
+          {
+            "press": "hard",
+            "systemPress": "hard",
+            "long": false,
+            "swipe": false,
+            "directions": []
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    }
+  ],
+  "expected": {
+    "hard-press": {
+      "verdict": "potential",
+      "blocked": true
+    }
+  }
+}

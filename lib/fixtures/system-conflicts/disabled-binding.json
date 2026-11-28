@@ -1,0 +1,67 @@
+{
+  "name": "停用的绑定不参与冲突判定",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 11,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": true,
+    "durationMilliseconds": 9,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 1
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 1
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {},
+        "error": null
+      }
+    },
+    "notes": []
+  },
+  "bindings": [
+    {
+      "id": "three-tap",
+      "enabled": false,
+      "trigger": {
+        "fingers": 3,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": false,
+            "directions": []
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    }
+  ],
+  "expected": {
+    "three-tap": {
+      "verdict": "noKnownConflict",
+      "blocked": false
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "name": "dock 读取失败时整份快照过期，所有绑定按 unknown 暂缓",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 5,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": false,
+    "durationMilliseconds": 9,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          },
+          "TrackpadFourFingerVertSwipeGesture": {
+            "kind": "integer",
+            "int": 2
+          },
+          "TrackpadFourFingerHorizSwipeGesture": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          },
+          "TrackpadFourFingerVertSwipeGesture": {
+            "kind": "integer",
+            "int": 2
+          },
+          "TrackpadFourFingerHorizSwipeGesture": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {},
+        "error": "无法读取偏好域（可能不存在或没有读取权限）"
+      }
+    },
+    "notes": [
+      "读取失败的偏好域：com.apple.dock"
+    ]
+  },
+  "bindings": [
+    {
+      "id": "mc-up",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "up"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    },
+    {
+      "id": "switcher",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "left",
+              "right"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    }
+  ],
+  "expected": {
+    "mc-up": {
+      "verdict": "unknown",
+      "blocked": true
+    },
+    "switcher": {
+      "verdict": "unknown",
+      "blocked": true
+    }
+  }
+}

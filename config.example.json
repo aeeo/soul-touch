@@ -1,0 +1,272 @@
+{
+  "version": 4,
+  "engine": {
+    "enabled": true,
+    "blockScrollWhileSwiping": false,
+    "enableOneFinger": false,
+    "enableTwoFinger": false,
+    "systemConflictPolicy": "systemFirst"
+  },
+  "trackpad": {
+    "sizeMillimeters": {
+      "width": 157.0,
+      "height": 97.0
+    },
+    "regions": [
+      {
+        "id": "top-left",
+        "name": "左上",
+        "x": 0,
+        "y": 0,
+        "width": 0.22,
+        "height": 0.22
+      },
+      {
+        "id": "top",
+        "name": "上",
+        "x": 0.22,
+        "y": 0,
+        "width": 0.56,
+        "height": 0.22
+      },
+      {
+        "id": "top-right",
+        "name": "右上",
+        "x": 0.78,
+        "y": 0,
+        "width": 0.22,
+        "height": 0.22
+      },
+      {
+        "id": "left",
+        "name": "左",
+        "x": 0,
+        "y": 0.22,
+        "width": 0.22,
+        "height": 0.56
+      },
+      {
+        "id": "center",
+        "name": "中间",
+        "x": 0.22,
+        "y": 0.22,
+        "width": 0.56,
+        "height": 0.56
+      },
+      {
+        "id": "right",
+        "name": "右",
+        "x": 0.78,
+        "y": 0.22,
+        "width": 0.22,
+        "height": 0.56
+      },
+      {
+        "id": "bottom-left",
+        "name": "左下",
+        "x": 0,
+        "y": 0.78,
+        "width": 0.22,
+        "height": 0.22
+      },
+      {
+        "id": "bottom",
+        "name": "下",
+        "x": 0.22,
+        "y": 0.78,
+        "width": 0.56,
+        "height": 0.22
+      },
+      {
+        "id": "bottom-right",
+        "name": "右下",
+        "x": 0.78,
+        "y": 0.78,
+        "width": 0.22,
+        "height": 0.22
+      }
+    ],
+    "thresholds": {
+      "tapMaxMs": 300,
+      "multiTapMs": 300,
+      "holdMs": 500,
+      "swipeMillimeters": 6,
+      "dragMillimeters": 12,
+      "pinchRatio": 0.18,
+      "rotateDegrees": 18,
+      "pressureLight": 0.35,
+      "pressureHard": 0.75,
+      "palmTravelRatio": 0.33,
+      "pressureRawMax": 100
+    }
+  },
+  "switcher": {
+    "scope": "appFirst",
+    "wrap": false,
+    "scrollMode": "windows",
+    "stepMillimeters": 10,
+    "quickFlick": true,
+    "screen": "pointer",
+    "position": "center",
+    "thumbnails": true,
+    "includeMinimized": false,
+    "maxCards": 12
+  },
+  "gestures": [
+    {
+      "id": "window-switcher",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "left",
+              "right"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "switcher"
+      }
+    },
+    {
+      "id": "mission-control",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "up"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "system",
+        "name": "missionControl"
+      }
+    },
+    {
+      "id": "app-expose",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "down"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "system",
+        "name": "appExpose"
+      }
+    },
+    {
+      "id": "show-desktop",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "hard",
+            "systemPress": "any",
+            "long": false,
+            "swipe": false,
+            "directions": []
+          }
+        ]
+      },
+      "action": {
+        "type": "system",
+        "name": "showDesktop"
+      }
+    },
+    {
+      "id": "lock-screen",
+      "enabled": false,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "hard",
+            "systemPress": "any",
+            "long": true,
+            "swipe": false,
+            "directions": []
+          }
+        ]
+      },
+      "action": {
+        "type": "system",
+        "name": "lockScreen"
+      }
+    },
+    {
+      "id": "tab-next",
+      "enabled": true,
+      "trigger": {
+        "fingers": 3,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "left"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "ctrl+tab"
+      }
+    },
+    {
+      "id": "corner-screenshot",
+      "enabled": false,
+      "trigger": {
+        "fingers": 1,
+        "region": "top-right",
+        "operations": [
+          {
+            "press": "light",
+            "systemPress": "any",
+            "long": false,
+            "swipe": false,
+            "directions": []
+          }
+        ]
+      },
+      "action": {
+        "type": "system",
+        "name": "screenshotArea"
+      }
+    }
+  ]
+}

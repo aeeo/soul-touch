@@ -1,0 +1,121 @@
+{
+  "name": "斜向命中横纵两个方向；五指组合走覆盖范围说明",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 9,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": true,
+    "durationMilliseconds": 9,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          },
+          "TrackpadFourFingerHorizSwipeGesture": {
+            "kind": "integer",
+            "int": 2
+          },
+          "TrackpadFourFingerVertSwipeGesture": {
+            "kind": "integer",
+            "int": 2
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          },
+          "TrackpadFourFingerHorizSwipeGesture": {
+            "kind": "integer",
+            "int": 2
+          },
+          "TrackpadFourFingerVertSwipeGesture": {
+            "kind": "integer",
+            "int": 2
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {
+          "showMissionControlGestureEnabled": {
+            "kind": "boolean",
+            "bool": true
+          },
+          "showAppExposeGestureEnabled": {
+            "kind": "boolean",
+            "bool": true
+          }
+        },
+        "error": null
+      }
+    },
+    "notes": []
+  },
+  "bindings": [
+    {
+      "id": "diagonal",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "upRight"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    },
+    {
+      "id": "five-swipe",
+      "enabled": true,
+      "trigger": {
+        "fingers": 5,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "left"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    }
+  ],
+  "expected": {
+    "diagonal": {
+      "verdict": "potential",
+      "blocked": true
+    },
+    "five-swipe": {
+      "verdict": "noKnownConflict",
+      "blocked": false
+    }
+  }
+}

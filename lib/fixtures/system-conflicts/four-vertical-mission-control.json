@@ -1,0 +1,82 @@
+{
+  "name": "四指上滑与调度中心竞争：映射未验证时为 potential",
+  "policy": "systemFirst",
+  "snapshot": {
+    "generation": 2,
+    "capturedAt": "2026-11-18T15:00:00.000Z",
+    "fresh": true,
+    "durationMilliseconds": 9,
+    "domains": {
+      "com.apple.AppleMultitouchTrackpad": {
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "values": {
+          "TrackpadFourFingerVertSwipeGesture": {
+            "kind": "integer",
+            "int": 2
+          },
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.driver.AppleBluetoothMultitouch.trackpad": {
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "values": {
+          "TrackpadFourFingerVertSwipeGesture": {
+            "kind": "integer",
+            "int": 2
+          },
+          "TrackpadThreeFingerDrag": {
+            "kind": "integer",
+            "int": 0
+          }
+        },
+        "error": null
+      },
+      "com.apple.dock": {
+        "domain": "com.apple.dock",
+        "values": {
+          "showMissionControlGestureEnabled": {
+            "kind": "boolean",
+            "bool": true
+          }
+        },
+        "error": null
+      }
+    },
+    "notes": []
+  },
+  "bindings": [
+    {
+      "id": "mc-up",
+      "enabled": true,
+      "trigger": {
+        "fingers": 4,
+        "region": "any",
+        "operations": [
+          {
+            "press": "any",
+            "systemPress": "any",
+            "long": false,
+            "swipe": true,
+            "directions": [
+              "up"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "shortcut",
+        "keys": "cmd+space"
+      }
+    }
+  ],
+  "expected": {
+    "mc-up": {
+      "verdict": "potential",
+      "blocked": true
+    }
+  }
+}

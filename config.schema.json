@@ -1,0 +1,601 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "soul-touch/config.schema.json",
+  "title": "soul-touch 配置",
+  "description": "操作序列配置 v4；不在运行时迁移旧格式。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "gestures"
+  ],
+  "definitions": {
+    "nonBlankString": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {
+        "enabled": true,
+        "blockScrollWhileSwiping": false,
+        "enableOneFinger": false,
+        "enableTwoFinger": false,
+        "systemConflictPolicy": "systemFirst"
+      },
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "blockScrollWhileSwiping": {
+          "type": "boolean",
+          "default": false,
+          "description": "实验性：只在有明确滑动绑定候选的四指及以上会话里抑制滚动"
+        },
+        "enableOneFinger": {
+          "type": "boolean",
+          "default": false
+        },
+        "enableTwoFinger": {
+          "type": "boolean",
+          "default": false
+        },
+        "systemConflictPolicy": {
+          "type": "string",
+          "enum": ["systemFirst", "warnOnly"],
+          "default": "systemFirst",
+          "description": "systemFirst 在识别到系统手势竞争时退让；warnOnly 只提示"
+        }
+      }
+    },
+    "switcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {
+        "scope": "appFirst",
+        "wrap": false,
+        "scrollMode": "windows",
+        "stepMillimeters": 10,
+        "quickFlick": true,
+        "screen": "pointer",
+        "position": "center",
+        "thumbnails": true,
+        "includeMinimized": false,
+        "maxCards": 12
+      },
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "appFirst",
+            "space",
+            "appOnly"
+          ],
+          "default": "appFirst"
+        },
+        "wrap": {
+          "type": "boolean",
+          "default": false
+        },
+        "scrollMode": {
+          "type": "string",
+          "enum": [
+            "windows",
+            "selector"
+          ],
+          "default": "windows"
+        },
+        "stepMillimeters": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 25,
+          "default": 10
+        },
+        "quickFlick": {
+          "type": "boolean",
+          "default": true
+        },
+        "screen": {
+          "type": "string",
+          "enum": [
+            "pointer",
+            "main"
+          ],
+          "default": "pointer"
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "top",
+            "center",
+            "bottom"
+          ],
+          "default": "center"
+        },
+        "thumbnails": {
+          "type": "boolean",
+          "default": true
+        },
+        "includeMinimized": {
+          "type": "boolean",
+          "default": false
+        },
+        "maxCards": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 12
+        }
+      }
+    },
+    "trackpadSize": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "description": "触控板宽度，毫米"
+        },
+        "height": {
+          "type": "number",
+          "description": "触控板高度，毫米"
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/nonBlankString"
+        },
+        "name": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.08,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0.08,
+          "maximum": 1
+        }
+      },
+      "description": "归一化坐标（0..1）。x + width <= 1、y + height <= 1，且任意两个区域不能有正面积重叠；这两条只能由运行时校验。"
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tapMaxMs": {
+          "type": "integer",
+          "minimum": 80,
+          "maximum": 600,
+          "default": 300
+        },
+        "multiTapMs": {
+          "type": "integer",
+          "minimum": 120,
+          "maximum": 700,
+          "default": 300
+        },
+        "holdMs": {
+          "type": "integer",
+          "minimum": 250,
+          "maximum": 1600,
+          "default": 500
+        },
+        "swipeMillimeters": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 30,
+          "default": 6
+        },
+        "dragMillimeters": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 50,
+          "default": 12
+        },
+        "pinchRatio": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.6,
+          "default": 0.18
+        },
+        "rotateDegrees": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60,
+          "default": 18
+        },
+        "pressureLight": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.9,
+          "default": 0.35
+        },
+        "pressureHard": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1,
+          "default": 0.75
+        },
+        "palmTravelRatio": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 0.9,
+          "default": 0.33
+        },
+        "pressureRawMax": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000,
+          "default": 100
+        }
+      },
+      "description": "pressureHard 必须严格大于 pressureLight；stepMillimeters 不属于 thresholds，只在 switcher.stepMillimeters。"
+    },
+    "trackpad": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sizeMillimeters": {
+          "$ref": "#/definitions/trackpadSize"
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/definitions/region"
+          }
+        },
+        "thresholds": {
+          "$ref": "#/definitions/thresholds"
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fingers",
+        "region",
+        "operations"
+      ],
+      "properties": {
+        "fingers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/definitions/operation"
+          }
+        }
+      }
+    },
+    "actionSwitcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "switcher"
+        }
+      }
+    },
+    "actionShortcut": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "keys"
+      ],
+      "properties": {
+        "type": {
+          "const": "shortcut"
+        },
+        "keys": {
+          "$ref": "#/definitions/nonBlankString"
+        }
+      }
+    },
+    "actionSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "name"
+      ],
+      "properties": {
+        "type": {
+          "const": "system"
+        },
+        "name": {
+          "type": "string",
+          "enum": [
+            "showDesktop",
+            "missionControl",
+            "appExpose",
+            "launchpad",
+            "hideOthers",
+            "minimize",
+            "closeWindow",
+            "fullscreen",
+            "nextWindow",
+            "prevWindow",
+            "spotlight",
+            "lockScreen",
+            "screensaver",
+            "screenshotArea",
+            "screenshotWindow",
+            "screenshotFull",
+            "screenRecording",
+            "forceQuit",
+            "systemSettings",
+            "activityMonitor",
+            "copy",
+            "paste",
+            "cut",
+            "undo",
+            "redo",
+            "selectAll",
+            "find",
+            "save",
+            "playPause",
+            "nextTrack",
+            "prevTrack",
+            "mute",
+            "volumeUp",
+            "volumeDown",
+            "brightnessUp",
+            "brightnessDown",
+            "inputSourceNext",
+            "emojiPicker",
+            "finder",
+            "terminal",
+            "vscode"
+          ]
+        }
+      }
+    },
+    "actionApp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "bundleId"
+      ],
+      "properties": {
+        "type": {
+          "const": "app"
+        },
+        "bundleId": {
+          "$ref": "#/definitions/nonBlankString"
+        }
+      }
+    },
+    "actionUrl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "url"
+      ],
+      "properties": {
+        "type": {
+          "const": "url"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://\\S+$",
+          "description": "只接受 http(s) URL"
+        }
+      }
+    },
+    "actionRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "program"
+      ],
+      "properties": {
+        "type": {
+          "const": "run"
+        },
+        "program": {
+          "$ref": "#/definitions/nonBlankString"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "action": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/actionSwitcher"
+        },
+        {
+          "$ref": "#/definitions/actionShortcut"
+        },
+        {
+          "$ref": "#/definitions/actionSystem"
+        },
+        {
+          "$ref": "#/definitions/actionApp"
+        },
+        {
+          "$ref": "#/definitions/actionUrl"
+        },
+        {
+          "$ref": "#/definitions/actionRun"
+        }
+      ]
+    },
+    "gesture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "trigger",
+        "action"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/nonBlankString"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "trigger": {
+          "$ref": "#/definitions/trigger"
+        },
+        "action": {
+          "$ref": "#/definitions/action"
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "press",
+        "systemPress",
+        "long",
+        "swipe",
+        "directions"
+      ],
+      "properties": {
+        "press": {
+          "enum": [
+            "any",
+            "light",
+            "hard"
+          ]
+        },
+        "systemPress": {
+          "enum": [
+            "any",
+            "light",
+            "hard"
+          ]
+        },
+        "long": {
+          "type": "boolean"
+        },
+        "swipe": {
+          "type": "boolean"
+        },
+        "directions": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 8,
+          "items": {
+            "enum": [
+              "left",
+              "upLeft",
+              "up",
+              "upRight",
+              "right",
+              "downRight",
+              "down",
+              "downLeft"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "swipe": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "directions": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "directions": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 4
+    },
+    "engine": {
+      "$ref": "#/definitions/engine"
+    },
+    "trackpad": {
+      "$ref": "#/definitions/trackpad"
+    },
+    "switcher": {
+      "$ref": "#/definitions/switcher"
+    },
+    "gestures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/gesture"
+      }
+    }
+  }
+}
