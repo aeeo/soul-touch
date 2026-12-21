@@ -248,9 +248,9 @@ final class SwitcherPanel: NSPanel {
         let target = screen ?? NSScreen.main
         // 实际排成多行时纵向位置没有意义，固定居中；只有一行时仍按配置摆放。
         let effectivePosition = multiRow ? .center : position
-        let origin = target.map { origin(for: size, on: $0, position: effectivePosition) }
+        let nextOrigin = target.map { origin(for: size, on: $0, position: effectivePosition) }
             ?? frame.origin
-        let nextFrame = NSRect(origin: origin, size: size)
+        let nextFrame = NSRect(origin: nextOrigin, size: size)
         if frame != nextFrame {
             setFrame(nextFrame, display: true)
         }
