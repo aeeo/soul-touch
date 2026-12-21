@@ -167,6 +167,18 @@ public enum ConfigValidator {
                 message: "卡片上限必须在 1...50 之间，当前为 \(switcher.maxCards)"
             )
         }
+        guard (1...12).contains(switcher.columns) else {
+            throw ConfigValidationError(
+                path: "switcher.columns",
+                message: "可见列数必须在 1...12 之间，当前为 \(switcher.columns)"
+            )
+        }
+        guard (1...8).contains(switcher.rows) else {
+            throw ConfigValidationError(
+                path: "switcher.rows",
+                message: "可见行数必须在 1...8 之间，当前为 \(switcher.rows)"
+            )
+        }
     }
 
     private static func validateTrackpad(_ trackpad: TrackpadConfig) throws {
@@ -219,12 +231,8 @@ public enum ConfigValidator {
         }
 
         let t = trackpad.thresholds
-        try requireRange(t.tapMaxMs, 80, 600, "trackpad.thresholds.tapMaxMs")
         try requireRange(t.multiTapMs, 120, 700, "trackpad.thresholds.multiTapMs")
         try requireRange(t.holdMs, 250, 1600, "trackpad.thresholds.holdMs")
-        guard t.holdMs > t.tapMaxMs else {
-            throw ConfigValidationError(path: "trackpad.thresholds.holdMs", message: "长操作时间必须大于短操作最大时长，避免短/长同时匹配")
-        }
         try requireRange(t.swipeMillimeters, 3, 30, "trackpad.thresholds.swipeMillimeters")
         try requireRange(t.dragMillimeters, 5, 50, "trackpad.thresholds.dragMillimeters")
         try requireRange(t.rotateDegrees, 5, 60, "trackpad.thresholds.rotateDegrees")

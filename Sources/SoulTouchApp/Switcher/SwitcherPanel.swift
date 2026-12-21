@@ -81,20 +81,34 @@ final class SwitcherPanel: NSPanel {
         selectedIndex: Int,
         wrap: Bool = false,
         scrollMode: SwitcherScrollMode = .windows,
-        selectionPosition: Double? = nil,
         position: SwitcherPosition = .center,
+        layout: SwitcherLayout? = nil,
         on screen: NSScreen? = nil
     ) {
+        let target = screen ?? NSScreen.main
+        targetScreen = target
+        // 网格布局按目标屏的实际尺寸算行列上限，所以要先定屏再算。
+        let resolvedLayout = layout.map { base in
+            SwitcherLayout(
+                config: base.config,
+                screenSize: (Double(target?.frame.width ?? 1512), Double(target?.frame.height ?? 982))
+            )
+        }
+
         switcherView.scrollMode = scrollMode
-        switcherView.selectionPosition = selectionPosition ?? Double(selectedIndex)
+        switcherView.layout = resolvedLayout
         switcherView.cards = cards
         switcherView.selectedIndex = selectedIndex
         switcherView.wrap = wrap
+        switcherView.gridScroll = initialGridScroll(
+            cards: cards,
+            selectedIndex: selectedIndex,
+            layout: resolvedLayout,
+            scrollMode: scrollMode
+        )
 
-        let target = screen ?? NSScreen.main
-        targetScreen = target
         self.position = position
-        resize(showing: cards.count, on: target, position: position)
+        resize(cards: cards, on: target, position: position, layout: resolvedLayout)
 
         isHiding = false
         alphaValue = 0
@@ -119,27 +133,41 @@ final class SwitcherPanel: NSPanel {
         }
     }
 
-    /// 面板已经显示时的原地更新：不重播出现动画，也不抢焦点。
-    func update(
+    /// 首次显示时按滚动语义对齐视口，预览与正式切换器共用同一套位置。
+    private func initialGridScroll(
         cards: [SwitcherCard],
         selectedIndex: Int,
-        wrap: Bool,
-        scrollMode: SwitcherScrollMode = .windows,
-        selectionPosition: Double? = nil,
-        position: SwitcherPosition? = nil
-    ) {
-        guard isVisible else { return }
-        let nextPosition = position ?? self.position
-        if visibleCount(cards.count) != visibleCount(switcherView.cards.count)
-            || nextPosition != self.position {
-            self.position = nextPosition
-            resize(showing: cards.count, on: targetScreen, position: nextPosition)
-        }
-        switcherView.scrollMode = scrollMode
-        switcherView.selectionPosition = selectionPosition ?? Double(selectedIndex)
-        switcherView.cards = cards
-        switcherView.selectedIndex = selectedIndex
-        switcherView.wrap = wrap
+        layout: SwitcherLayout?,
+        scrollMode: SwitcherScrollMode
+    ) -> (row: Double, column: Double) {
+        guard let layout else { return (0, 0) }
+        let grid = SwitcherGrid(cards: cards, layout: layout)
+        guard let cell = grid.cell(at: selectedIndex) else { return (0, 0) }
+        let viewport = layout.viewport(
+            rowCount: grid.rowCount,
+            columnCount: grid.columnCount
+        )
+        let centered = scrollMode == .windows
+        let rawRow = centered
+            ? Double(cell.row) - Double(viewport.rows - 1) / 2
+            : 0
+        let rawColumn = centered
+            ? Double(cell.column) - Double(viewport.columns - 1) / 2
+            : 0
+        return (
+            row: SwitcherGrid.clampedScroll(
+                rawRow,
+                selected: cell.row,
+                visible: viewport.rows,
+                total: grid.rowCount
+            ),
+            column: SwitcherGrid.clampedScroll(
+                rawColumn,
+                selected: cell.column,
+                visible: viewport.columns,
+                total: grid.columnCount
+            )
+        )
     }
 
     /// 80ms 淡出 + 轻微缩小；不激活 App，不改变窗口层级。
@@ -172,17 +200,55 @@ final class SwitcherPanel: NSPanel {
         })
     }
 
-    private func visibleCount(_ count: Int) -> Int {
-        min(max(count, 1), 5)
+    /// 网格模式下的原地更新：只刷新选中与滚动位置，不重播出现动画。
+    func updateGrid(
+        cards: [SwitcherCard],
+        selectedIndex: Int,
+        layout: SwitcherLayout,
+        gridScroll: (row: Double, column: Double),
+        position: SwitcherPosition? = nil
+    ) {
+        guard isVisible else { return }
+        let nextPosition = position ?? self.position
+        switcherView.layout = layout
+        switcherView.gridScroll = gridScroll
+        switcherView.cards = cards
+        switcherView.selectedIndex = selectedIndex
+        self.position = nextPosition
+        resize(cards: cards, on: targetScreen, position: nextPosition, layout: layout)
     }
 
-    /// 面板尺寸贴合卡片数；玻璃条固定内缩 26px（与 SwitcherView 的留白一致）。
+    /// 面板尺寸贴合当前实际网格；玻璃条固定内缩 26px（与 SwitcherView 的留白一致）。
     /// 无论尺寸是否变化都要重算原点：首次显示时 frame 仍是 init 的 (0,0)，
-    /// 若只按尺寸变化决定是否移动，5 张以上卡片会停在屏幕左下角。
-    private func resize(showing count: Int, on screen: NSScreen?, position: SwitcherPosition) {
-        let size = SwitcherView.preferredSize(cards: count)
+    /// 若只按尺寸变化决定是否移动，卡片会停在屏幕左下角。
+    private func resize(
+        cards: [SwitcherCard],
+        on screen: NSScreen?,
+        position: SwitcherPosition,
+        layout: SwitcherLayout? = nil
+    ) {
+        let size: NSSize
+        let multiRow: Bool
+        if let layout {
+            let grid = SwitcherGrid(cards: cards, layout: layout)
+            let viewport = layout.viewport(
+                rowCount: grid.rowCount,
+                columnCount: grid.columnCount
+            )
+            let canvas = layout.metrics.canvasSize(
+                columns: viewport.columns,
+                rows: viewport.rows
+            )
+            size = NSSize(width: canvas.width, height: canvas.height)
+            multiRow = viewport.rows > 1
+        } else {
+            size = SwitcherView.preferredSize(cards: cards.count)
+            multiRow = false
+        }
         let target = screen ?? NSScreen.main
-        let origin = target.map { origin(for: size, on: $0, position: position) }
+        // 实际排成多行时纵向位置没有意义，固定居中；只有一行时仍按配置摆放。
+        let effectivePosition = multiRow ? .center : position
+        let origin = target.map { origin(for: size, on: $0, position: effectivePosition) }
             ?? frame.origin
         let nextFrame = NSRect(origin: origin, size: size)
         if frame != nextFrame {

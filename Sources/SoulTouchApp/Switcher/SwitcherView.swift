@@ -47,6 +47,7 @@ final class SwitcherView: NSView {
     var cards: [SwitcherCard] = [] {
         didSet {
             clampSelection()
+            rebuildGrid()
             needsDisplay = true
         }
     }
@@ -78,6 +79,45 @@ final class SwitcherView: NSView {
     /// 仅 windows 模式使用；可小数，允许 wrap 越界。
     var selectionPosition: Double = 0 {
         didSet { needsDisplay = true }
+    }
+
+    // MARK: - 网格状态
+
+    /// 网格布局参数；为 nil 时退回旧的单行胶片条。
+    var layout: SwitcherLayout? {
+        didSet {
+            rebuildGrid()
+            needsDisplay = true
+        }
+    }
+
+    private(set) var grid = SwitcherGrid()
+    /// 网格滚动偏移（以格为单位，可小数）。
+    var gridScroll: (row: Double, column: Double) = (0, 0) {
+        didSet { needsDisplay = true }
+    }
+
+    private func rebuildGrid() {
+        guard let layout else { return }
+        grid = SwitcherGrid(cards: cards, layout: layout)
+    }
+
+    /// 当前网格与可见上限共同决定实际绘制行列；空网格也保留一格。
+    private func visibleViewport(for layout: SwitcherLayout) -> (columns: Int, rows: Int) {
+        layout.viewport(rowCount: grid.rowCount, columnCount: grid.columnCount)
+    }
+
+    /// 当前内容实际需要的画布尺寸；旧单行视图仍按卡片数算。
+    func canvasSize() -> NSSize {
+        if let layout {
+            let viewport = visibleViewport(for: layout)
+            let canvas = layout.metrics.canvasSize(
+                columns: viewport.columns,
+                rows: viewport.rows
+            )
+            return NSSize(width: canvas.width, height: canvas.height)
+        }
+        return Self.preferredSize(cards: cards.count)
     }
 
     // MARK: - 初始化
@@ -129,7 +169,7 @@ final class SwitcherView: NSView {
     /// 离屏渲染。`backdrop` 只服务预览：把一张桌面图垫在毛玻璃下面，
     /// 玻璃区域用同一张图的高斯模糊，近似真实 behind-window 材质。
     func renderPNG(to url: URL, scale: CGFloat = 2, backdrop: NSImage? = nil) throws {
-        let target = Self.preferredSize(cards: cards.count)
+        let target = canvasSize()
         if bounds.size != target {
             setFrameSize(target)
         }
@@ -234,7 +274,9 @@ final class SwitcherView: NSView {
 
         drawGlass()
         drawCards()
-        drawCaption()
+        if layout == nil {
+            drawCaption()
+        }
 
         context.restoreGState()
     }
@@ -269,6 +311,13 @@ private extension SwitcherView {
 
     /// 玻璃条：宽度贴合可见卡片数，高度固定。
     func glassWidth() -> CGFloat {
+        if let layout {
+            let viewport = visibleViewport(for: layout)
+            return CGFloat(layout.metrics.glassSize(
+                columns: viewport.columns,
+                rows: viewport.rows
+            ).width)
+        }
         let count = min(max(cards.count, 1), Metrics.maxCount)
         return CGFloat(count) * Metrics.cardSize.width
             + CGFloat(count - 1) * Metrics.cardGap
@@ -277,7 +326,16 @@ private extension SwitcherView {
 
     func glassRect() -> CGRect {
         let width = glassWidth()
-        let height = Metrics.glassHeight
+        let height: CGFloat
+        if let layout {
+            let viewport = visibleViewport(for: layout)
+            height = CGFloat(layout.metrics.glassSize(
+                columns: viewport.columns,
+                rows: viewport.rows
+            ).height)
+        } else {
+            height = Metrics.glassHeight
+        }
         return CGRect(
             x: (bounds.width - width) / 2,
             y: (bounds.height - height) / 2,
@@ -409,6 +467,105 @@ private extension SwitcherView {
 
 }
 
+// MARK: - 网格布局
+
+private extension SwitcherView {
+    /// 多行网格：左上角第一个是最近点过的窗口，横向铺开，超出可见范围的滚动。
+    func drawGridCards() {
+        guard let cg, let layout else { return }
+        let metrics = layout.metrics
+        let viewport = visibleViewport(for: layout)
+        let visibleRows = viewport.rows
+        let visibleColumns = viewport.columns
+
+        cg.saveGState()
+        cg.addPath(glassPath())
+        cg.clip()
+
+        let selected = clampedIndex(selectedIndex)
+        // 选中格必须留在可见范围内：超出时把视窗拉过去。
+        let selectedCell = grid.cell(at: selected)
+        let scrollRow = SwitcherGrid.clampedScroll(
+            gridScroll.row,
+            selected: selectedCell?.row ?? 0,
+            visible: visibleRows,
+            total: max(grid.rowCount, 1)
+        )
+        let scrollColumn = SwitcherGrid.clampedScroll(
+            gridScroll.column,
+            selected: selectedCell?.column ?? 0,
+            visible: visibleColumns,
+            total: max(grid.columnCount, 1)
+        )
+
+        for cell in grid.cells {
+            let rowOffset = Double(cell.row) - scrollRow
+            let columnOffset = Double(cell.column) - scrollColumn
+            // 完全在可见范围外的格子直接跳过，不参与绘制。
+            guard rowOffset > -1, rowOffset < Double(visibleRows),
+                  columnOffset > -1, columnOffset < Double(visibleColumns) else { continue }
+
+            let center = gridCellCenter(rowOffset: rowOffset, columnOffset: columnOffset, metrics: metrics)
+            drawGridCard(
+                cards[cell.index],
+                center: center,
+                metrics: metrics,
+                isSelected: cell.index == selected
+            )
+        }
+
+        cg.restoreGState()
+    }
+
+    /// 格子中心：玻璃条左上角起算，横向向右、纵向向下。
+    func gridCellCenter(rowOffset: Double, columnOffset: Double, metrics: SwitcherMetrics) -> CGPoint {
+        let glass = glassRect()
+        let x = glass.minX + SwitcherMetrics.innerPadding
+            + metrics.cardWidth / 2
+            + CGFloat(columnOffset) * CGFloat(metrics.pitchX)
+        let y = glass.minY + SwitcherMetrics.innerPadding
+            + metrics.cellHeight / 2
+            + CGFloat(rowOffset) * CGFloat(metrics.pitchY)
+        return CGPoint(x: x, y: y)
+    }
+
+    /// 画一张网格卡：缩略图在上，标题在下（标题可关）。
+    func drawGridCard(
+        _ card: SwitcherCard,
+        center: CGPoint,
+        metrics: SwitcherMetrics,
+        isSelected: Bool
+    ) {
+        let thumbnailCenter = CGPoint(
+            x: center.x,
+            y: center.y - CGFloat(metrics.titleHeight) / 2
+        )
+        drawCard(
+            card,
+            center: thumbnailCenter,
+            edgeSide: 0,
+            isSelected: isSelected,
+            size: CGSize(width: metrics.cardWidth, height: metrics.cardHeight)
+        )
+
+        guard metrics.showTitles else { return }
+        let rect = CGRect(
+            x: center.x - CGFloat(metrics.cardWidth) / 2,
+            y: thumbnailCenter.y + CGFloat(metrics.cardHeight) / 2 + CGFloat(SwitcherMetrics.captionGap),
+            width: CGFloat(metrics.cardWidth),
+            height: CGFloat(SwitcherMetrics.captionHeight)
+        )
+        drawText(
+            card.title,
+            font: NSFont.systemFont(ofSize: 11, weight: isSelected ? .medium : .regular),
+            color: NSColor(calibratedWhite: 1, alpha: isSelected ? 0.92 : 0.6),
+            in: rect,
+            alignment: .center,
+            lineBreakMode: .byTruncatingTail
+        )
+    }
+}
+
 // MARK: - Cards
 
 private extension SwitcherView {
@@ -416,6 +573,11 @@ private extension SwitcherView {
         guard let cg else { return }
         guard !cards.isEmpty else {
             drawEmptyState()
+            return
+        }
+
+        if layout != nil {
+            drawGridCards()
             return
         }
 
@@ -631,16 +793,18 @@ private extension SwitcherView {
         _ card: SwitcherCard,
         center: CGPoint,
         edgeSide: Int,
-        isSelected: Bool
+        isSelected: Bool,
+        size: CGSize? = nil
     ) {
         guard let cg else { return }
         let scale = isSelected ? Metrics.selectedScale : 1
         let isEdge = edgeSide != 0
+        let cardSize = size ?? Metrics.cardSize
         let baseRect = CGRect(
-            x: center.x - Metrics.cardSize.width / 2,
-            y: center.y - Metrics.cardSize.height / 2,
-            width: Metrics.cardSize.width,
-            height: Metrics.cardSize.height
+            x: center.x - cardSize.width / 2,
+            y: center.y - cardSize.height / 2,
+            width: cardSize.width,
+            height: cardSize.height
         )
         let cardPath = CGPath(
             roundedRect: baseRect,

@@ -12,6 +12,8 @@ struct SwitcherCard {
     }
 
     var id: UInt32
+    /// 所属进程；按应用分组时同一 pid 的窗口排在同一行。
+    var pid: Int32
     var appName: String
     var title: String
     var icon: NSImage?
@@ -24,6 +26,7 @@ struct SwitcherCard {
 
     init(
         id: UInt32,
+        pid: Int32 = 0,
         appName: String,
         title: String,
         icon: NSImage? = nil,
@@ -33,6 +36,7 @@ struct SwitcherCard {
         kind: Kind
     ) {
         self.id = id
+        self.pid = pid
         self.appName = appName
         self.title = title
         self.icon = icon

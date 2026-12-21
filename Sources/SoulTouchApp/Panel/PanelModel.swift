@@ -54,6 +54,8 @@ final class PanelModel: ObservableObject {
     @Published var dirty = false
     @Published var error: String?
     @Published var notice: String?
+    /// 菜单栏图标不可点时由启动兜底打开面板，顶部常驻提示 `⌃⌥T` 入口。
+    @Published private(set) var menuBarFallbackNotice = false
     @Published var status: PanelStatus
     @Published private(set) var rawJSON = ""
     @Published private(set) var backups: [URL] = []
@@ -135,6 +137,14 @@ final class PanelModel: ObservableObject {
                 self.refreshUsage()
             }
         }
+    }
+
+    func showMenuBarFallbackNotice() {
+        menuBarFallbackNotice = true
+    }
+
+    func dismissMenuBarFallbackNotice() {
+        menuBarFallbackNotice = false
     }
 
     // MARK: - 选择与叠加

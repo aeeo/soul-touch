@@ -63,7 +63,12 @@
         "position": "center",
         "thumbnails": true,
         "includeMinimized": false,
-        "maxCards": 12
+        "maxCards": 12,
+        "showTitles": true,
+        "groupByApp": true,
+        "columns": 7,
+        "rows": 4,
+        "cardSize": "medium"
       },
       "properties": {
         "scope": {
@@ -127,6 +132,31 @@
           "minimum": 1,
           "maximum": 50,
           "default": 12
+        },
+        "showTitles": {
+          "type": "boolean",
+          "default": true
+        },
+        "groupByApp": {
+          "type": "boolean",
+          "default": true
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 7
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "default": 4
+        },
+        "cardSize": {
+          "type": "string",
+          "enum": ["small", "medium", "large"],
+          "default": "medium"
         }
       }
     },
@@ -193,12 +223,6 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "tapMaxMs": {
-          "type": "integer",
-          "minimum": 80,
-          "maximum": 600,
-          "default": 300
-        },
         "multiTapMs": {
           "type": "integer",
           "minimum": 120,

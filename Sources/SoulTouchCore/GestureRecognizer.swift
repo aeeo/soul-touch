@@ -46,7 +46,6 @@ public struct GestureRules {
     public var trackpadWidthMillimeters: Double { trackpad.sizeMillimeters.width }
     public var trackpadHeightMillimeters: Double { trackpad.sizeMillimeters.height }
 
-    public var tapMaxSeconds: Double { Double(thresholds.tapMaxMs) / 1000 }
     public var multiTapSeconds: Double { Double(thresholds.multiTapMs) / 1000 }
     public var holdSeconds: Double { Double(thresholds.holdMs) / 1000 }
     public var swipeMillimeters: Double { Double(thresholds.swipeMillimeters) }
@@ -117,6 +116,9 @@ public final class GestureRecognizer {
         var progress: Double = 0
         var baseProgress: Double = 0
         var action: GestureAction = .switcher
+        /// 第二个轴的进度：横向换窗口、纵向换应用时两轴要同时跟踪。
+        var crossProgress: Double = 0
+        var crossBaseProgress: Double = 0
     }
 
     private struct OperationEvidence {
@@ -253,6 +255,18 @@ public final class GestureRecognizer {
     /// 该设备当前 switcher 的连续进度（轴向毫米 / stepMillimeters，带符号）。
     public func switcherProgress(deviceID: Int32) -> Double? {
         states[deviceID]?.switcher?.progress
+    }
+
+    /// 二维导航用：按屏幕绝对轴返回进度，与切换器用哪条绑定打开无关。
+    ///
+    /// 调用方不该猜「主轴是 x 还是 y」——纵向绑定打开时主轴是 y，
+    /// 若原样透传会让横滑变成换应用。任一轴没在滑动会话里时返回 nil。
+    public func switcherProgress2D(deviceID: Int32) -> (horizontal: Double, vertical: Double)? {
+        guard let switcher = states[deviceID]?.switcher else { return nil }
+        // progress 沿 axis，crossProgress 沿另一条轴。
+        return switcher.axis == .horizontal
+            ? (switcher.progress, switcher.crossProgress)
+            : (switcher.crossProgress, switcher.progress)
     }
 
     /// 打开切换器的绑定 id；用于松手提交前复核冲突策略是否仍允许。
@@ -502,16 +516,22 @@ public final class GestureRecognizer {
         let dyMm = Double(delta.y) * rules.trackpadHeightMillimeters
 
         if let switcher = state.switcher {
-            let raw = switcher.axis == .horizontal ? dxMm : dyMm
-            let rawProgress = rules.stepMillimeters > 0 ? raw / Double(rules.stepMillimeters) : 0
+            let step = Double(rules.stepMillimeters)
+            let primaryRaw = switcher.axis == .horizontal ? dxMm : dyMm
+            let crossRaw = switcher.axis == .horizontal ? dyMm : dxMm
+            let primaryRawProgress = step > 0 ? primaryRaw / step : 0
+            let crossRawProgress = step > 0 ? crossRaw / step : 0
             if didRebindContacts {
-                state.switcher?.baseProgress = rawProgress - switcher.progress
+                state.switcher?.baseProgress = primaryRawProgress - switcher.progress
+                state.switcher?.crossBaseProgress = crossRawProgress - switcher.crossProgress
             }
             let baseProgress = state.switcher?.baseProgress ?? switcher.baseProgress
-            let progress = rawProgress - baseProgress
+            let crossBase = state.switcher?.crossBaseProgress ?? switcher.crossBaseProgress
+            let progress = primaryRawProgress - baseProgress
             state.switcher?.progress = progress
+            state.switcher?.crossProgress = crossRawProgress - crossBase
 
-            let steps = steps(for: progress * Double(rules.stepMillimeters))
+            let steps = steps(for: progress * step)
             if steps != switcher.lastSteps {
                 state.switcher?.lastSteps = steps
                 return [.switcherMoved(steps: steps)]
@@ -531,7 +551,10 @@ public final class GestureRecognizer {
               let operation = binding.trigger.operations.first else { return [] }
         let axis: GestureAxis = Set(operation.directions) == Set([SwipeDirection.left, .right]) ? .horizontal : .vertical
         let raw = axis == .horizontal ? dxMm : dyMm
-        let base = rules.stepMillimeters > 0 ? raw / Double(rules.stepMillimeters) : 0
+        let crossRaw = axis == .horizontal ? dyMm : dxMm
+        let step = Double(rules.stepMillimeters)
+        let base = step > 0 ? raw / step : 0
+        let crossBase = step > 0 ? crossRaw / step : 0
         state.sessionContactIDs = Set(active.map(\.id))
         state.switcher = SwitcherState(
             axis: axis,
@@ -539,7 +562,9 @@ public final class GestureRecognizer {
             openedAt: frame.timestamp,
             lastSteps: 0,
             progress: 0,
-            baseProgress: base
+            baseProgress: base,
+            crossProgress: 0,
+            crossBaseProgress: crossBase
         )
         state.actionConsumed = true
         return [.switcherOpened(axis: axis), .switcherMoved(steps: 0)]
@@ -560,7 +585,8 @@ public final class GestureRecognizer {
         }
         if !moving && !touching.isEmpty {
             let pressure = rules.pressureStage(peakPressure(touching))
-            for operation in bindings.flatMap({ $0.trigger.operations }).filter(\.long) {
+            // 短/长都要计时：短绑定靠「还没按满」成立，所以它同样需要知道力度维持了多久。
+            for operation in bindings.flatMap({ $0.trigger.operations }) {
                 let key = Self.qualifierKey(operation)
                 if ActionMatcher.pressMatches(operation.press, stage: pressure)
                     && ActionMatcher.systemPressMatches(operation.systemPress, stage: state.currentSystemPressStage) {
@@ -586,7 +612,9 @@ public final class GestureRecognizer {
             return !operation.long || evidence.longBeforeMovement.contains(key)
         }
         guard evidence.travel < rules.tapMaxTravelMillimeters else { return false }
-        return operation.long ? evidence.longReady.contains(key) : evidence.duration <= rules.tapMaxSeconds
+        // 短/长互为补集，共用同一个「力度档位已维持多久」的时钟：按满算长，没按满算短。
+        // 用两个独立阈值判短/长会在中间留出谁都不匹配的真空，真实重触会掉进去。
+        return operation.long == evidence.longReady.contains(key)
     }
 
     private func operationEvidence(state: DeviceState, timestamp: Double) -> OperationEvidence {

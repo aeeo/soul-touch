@@ -24,6 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controlPanel: ControlPanelWindowController?
     private var panelModel: PanelModel?
     private var preferenceStore: SystemPreferenceStore?
+    private var panelHotKey: PanelHotKeyController?
+    private var menuBarFallbackChecked = false
     private var pendingPanelOpen = false
 
     private var config = SoulTouchConfig.example
@@ -37,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - 生命周期
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let menuBarDeadline = DispatchTime.now() + 2
         // 菜单栏常驻；打开控制面板时才切到 regular，让 Dock 临时出现。
         NSApp.setActivationPolicy(.accessory)
         installMainMenu()
@@ -76,7 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mruStore = mru
         let cache = WindowCache(mru: mru, scope: config.switcher.scope)
         windowCache = cache
-        let switcher = SwitcherController()
+        let switcher = SwitcherController(config: config.switcher)
         self.switcher = switcher
         let scrollGuard = ScrollGuard()
         self.scrollGuard = scrollGuard
@@ -133,6 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menuBar = MenuBarController()
         self.menuBar = menuBar
         configureMenu(menuBar)
+        installPanelHotKey()
 
         let source = MultitouchSource()
         source.onFrame = { [weak coordinator] frame in
@@ -248,12 +252,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             openControlPanel()
         }
 
+        // 只有无参数启动才做兜底：显式 --panel 是用户已经自己打开了。
+        if ProcessInfo.processInfo.arguments.dropFirst().isEmpty {
+            if menuBar.isStatusItemHidden {
+                openPanelIfStatusItemUnreachable()
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: menuBarDeadline) { [weak self] in
+                    self?.openPanelIfStatusItemUnreachable()
+                }
+            }
+        }
+
         AppLog.info(
             "SoulTouch \(SoulTouchCore.version) pid \(getpid())，配置 \(store.fileURL.path)"
         )
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        panelHotKey?.uninstall()
         configStore?.stopWatching()
         switcher?.hide()
         systemPressMonitor?.stop()
@@ -362,6 +378,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openControlPanelFromMenu() {
+        openControlPanel()
+    }
+
+    /// 注册 `⌃⌥T`。失败不拦启动：菜单第一项标「快捷键被占用」，菜单入口照常可用。
+    private func installPanelHotKey() {
+        let controller = PanelHotKeyController()
+        panelHotKey = controller
+        controller.install { [weak self] in
+            self?.toggleControlPanel()
+        }
+        if !controller.isRegistered {
+            let status = controller.registration?.status ?? -1
+            AppLog.warn("控制面板热键 \(PanelHotKey.display) 注册失败（OSStatus \(status)）：菜单将标记被占用")
+        }
+        refreshMenu()
+    }
+
+    /// 热键是开关：面板已开就关，常驻或最小化时打开。
+    private func toggleControlPanel() {
+        guard let controlPanel, let window = controlPanel.window else {
+            pendingPanelOpen = true
+            openControlPanel()
+            return
+        }
+        if window.isVisible && !window.isMiniaturized {
+            window.performClose(nil)
+            return
+        }
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        openControlPanel()
+    }
+
+    /// 启动 2 秒后仍拿不到可点的状态项：说明图标被刘海或别的图标挤掉了。
+    /// 只触发一次，打开面板并留下 `⌃⌥T` 提示，不反复抢焦点。
+    private func openPanelIfStatusItemUnreachable() {
+        guard !menuBarFallbackChecked else { return }
+        menuBarFallbackChecked = true
+        guard let menuBar, !menuBar.isStatusItemClickable else { return }
+        AppLog.warn("菜单栏图标不可点：自动打开控制面板，并提示用 \(PanelHotKey.display)")
+        panelModel?.showMenuBarFallbackNotice()
         openControlPanel()
     }
 
@@ -502,7 +560,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             launchAtLogin: launchAtLoginIsEnabled(),
             lastError: runtime.snapshot.lastError,
             multitouchRunning: multitouch?.isRunning ?? false,
-            deviceCount: MultitouchSource.query().deviceCount
+            deviceCount: MultitouchSource.query().deviceCount,
+            hotKeyConflict: panelHotKey.map { !$0.isRegistered } ?? false
         )
         menuBar.update(state)
     }

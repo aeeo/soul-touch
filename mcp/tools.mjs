@@ -408,7 +408,7 @@ export const tools = [
         return { opened: true };
       } catch (error) {
         throw new Error(
-          `打开 SoulTouch 失败：${errText(error)}。请先运行 node scripts/install.mjs 安装 App。`,
+          `打开 SoulTouch 失败：${errText(error)}。请先构建并安装 SoulTouch.app（见 README）。`,
         );
       }
     },

@@ -157,7 +157,8 @@ final class GestureCoordinator {
         switcher.updateSettings(
             wrap: config.switcher.wrap,
             scrollMode: config.switcher.scrollMode,
-            position: config.switcher.position
+            position: config.switcher.position,
+            config: config.switcher
         )
 
         if switcher.isVisible {
@@ -318,7 +319,7 @@ final class GestureCoordinator {
                 : nil
             self.deliverVisualization(frame, snapshot: snapshot)
             self.scheduleTapFlushLocked()
-            let progress = self.recognizer.switcherProgress(deviceID: frame.deviceID)
+            let progress2D = self.recognizer.switcherProgress2D(deviceID: frame.deviceID)
             let frameInfo = self.recognizer.lastFrameInfo(deviceID: frame.deviceID)
             let switcherBinding = self.recognizer.switcherBindingID(deviceID: frame.deviceID)
 
@@ -328,13 +329,15 @@ final class GestureCoordinator {
                 self.scheduleFrameWatchdogLocked(deviceID: frame.deviceID)
             }
 
-            guard !events.isEmpty || progress != nil else { return }
+            guard !events.isEmpty || progress2D != nil else { return }
 
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.process(events, frameInfo: frameInfo, switcherBindingID: switcherBinding)
-                if let progress, self.switcher.isVisible {
-                    self.switcher.move(progress: progress)
+                guard self.switcher.isVisible else { return }
+                // 面板始终按网格渲染并导航（单行就是 1 行的网格）。
+                if let progress2D {
+                    self.switcher.moveGrid(horizontal: progress2D.horizontal, vertical: progress2D.vertical)
                 }
             }
         }
@@ -524,8 +527,8 @@ final class GestureCoordinator {
         let touchingCount = frameInfo.map { "\($0.touchingCount)" } ?? "unknown"
         let lastFrameAt = frameInfo.map { String(format: "%.3f", $0.timestamp) } ?? "unknown"
         AppLog.info(
-            "switcher commit quickFlick=\(quickFlick) selected=\(switcher.selection.index) "
-                + "position=\(switcher.selection.position) cards=\(switcher.cards.count) "
+            "switcher commit quickFlick=\(quickFlick) selected=\(switcher.selectedIndex) "
+                + "grid=\(switcher.gridSelection.row),\(switcher.gridSelection.column) cards=\(switcher.cards.count) "
                 + "lastTouchingCount=\(touchingCount) lastFrameAt=\(lastFrameAt)"
         )
 
@@ -534,7 +537,8 @@ final class GestureCoordinator {
         if quickFlick, switcherConfig.quickFlick, cards.count > 1 {
             targetIndex = 1
         } else {
-            targetIndex = switcher.selection.index
+            // 选中事实源是 selectedIndex：二维导航只维护它，松手按它提交。
+            targetIndex = switcher.selectedIndex
         }
 
         switcher.hide()

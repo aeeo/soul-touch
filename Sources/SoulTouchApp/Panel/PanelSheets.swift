@@ -203,12 +203,14 @@ struct SwitcherSettingsSheet: View {
 
             Form {
                 Section {
-                    Picker("出现位置", selection: $model.config.switcher.position) {
-                        Text("顶部").tag(SwitcherPosition.top)
-                        Text("居中").tag(SwitcherPosition.center)
-                        Text("底部").tag(SwitcherPosition.bottom)
+                    if !isMultiRow {
+                        Picker("出现位置", selection: $model.config.switcher.position) {
+                            Text("顶部").tag(SwitcherPosition.top)
+                            Text("居中").tag(SwitcherPosition.center)
+                            Text("底部").tag(SwitcherPosition.bottom)
+                        }
+                        .pickerStyle(.segmented)
                     }
-                    .pickerStyle(.segmented)
                     Picker("出现屏幕", selection: $model.config.switcher.screen) {
                         Text("指针所在屏").tag(SwitcherScreen.pointer)
                         Text("主屏").tag(SwitcherScreen.main)
@@ -216,7 +218,9 @@ struct SwitcherSettingsSheet: View {
                 } header: {
                     Text("位置")
                 } footer: {
-                    Text("顶部/底部会避开菜单栏与 Dock。")
+                    Text(isMultiRow
+                         ? "多行网格固定垂直居中，不需要纵向位置。"
+                         : "顶部/底部会避开菜单栏与 Dock。")
                 }
 
                 Section {
@@ -232,27 +236,50 @@ struct SwitcherSettingsSheet: View {
                     Toggle("首尾环绕", isOn: $model.config.switcher.wrap)
                     Toggle("快速轻扫", isOn: $model.config.switcher.quickFlick)
                     Toggle("包含最小化窗口", isOn: $model.config.switcher.includeMinimized)
+                    Toggle("按应用分组", isOn: $model.config.switcher.groupByApp)
                 } header: {
                     Text("行为")
+                } footer: {
+                    Text("分组后每行一个应用：横向换窗口，纵向换应用；超出可见列时横向滚动。")
                 }
 
                 Section {
                     Toggle("真实窗口缩略图", isOn: $model.config.switcher.thumbnails)
+                    Toggle("显示切换器卡片标题", isOn: $model.config.switcher.showTitles)
+                    Picker("卡片大小", selection: $model.config.switcher.cardSize) {
+                        Text("小").tag(SwitcherCardSize.small)
+                        Text("中").tag(SwitcherCardSize.medium)
+                        Text("大").tag(SwitcherCardSize.large)
+                    }
+                    .pickerStyle(.segmented)
+                    Stepper("可见列数 \(model.config.switcher.columns)", value: $model.config.switcher.columns, in: 1...12)
+                    Stepper("可见行数 \(model.config.switcher.rows)", value: $model.config.switcher.rows, in: 1...8)
                     Stepper("步长 \(model.config.switcher.stepMillimeters) mm", value: $model.config.switcher.stepMillimeters, in: 5...25)
                     Stepper("最大卡片数 \(model.config.switcher.maxCards)", value: $model.config.switcher.maxCards, in: 1...50)
                 } header: {
                     Text("外观")
                 } footer: {
-                    Text("缩略图需要屏幕录制权限；没有权限时保持 App 图标 + 标题。")
+                    Text("行列数与卡片大小共同决定能排下多少：超过屏幕 80% 宽或 70% 高的部分滚动显示。")
                 }
             }
             .formStyle(.grouped)
         }
-        .frame(width: 460, height: 560)
+        .frame(width: 460, height: 620)
         .background(.regularMaterial)
         .onChange(of: model.config.switcher) { _, _ in
             model.markDirty()
         }
+    }
+
+    /// 多行网格固定居中，纵向位置没有意义。
+    /// 用屏幕夹住后的实际行数判断，而不是用户填的值：填 2 行但屏幕只放得下 1 行时，
+    /// 面板仍是单行，位置选项必须留着。
+    private var isMultiRow: Bool {
+        let layout = SwitcherLayout(
+            config: model.config.switcher,
+            screenSize: (Double(NSScreen.main?.frame.width ?? 1512), Double(NSScreen.main?.frame.height ?? 982))
+        )
+        return layout.isMultiRow
     }
 }
 
@@ -362,7 +389,6 @@ struct AdvancedSheet: View {
 
             DisclosureGroup("更多阈值", isExpanded: $showMoreThresholds) {
                 VStack(spacing: 10) {
-                    thresholdSlider("轻点上限", key: \.tapMaxMs, range: 80...600, suffix: "ms")
                     thresholdSlider("连击窗口", key: \.multiTapMs, range: 120...700, suffix: "ms")
                     thresholdSlider("拖动距离", key: \.dragMillimeters, range: 5...50, suffix: "mm")
                     thresholdSlider("捏合比例", key: \.pinchRatio, range: 0.05...0.6, suffix: "")

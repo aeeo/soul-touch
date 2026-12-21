@@ -145,12 +145,25 @@ const parityCases = [
       const a=structuredClone(config.gestures[3]), b=structuredClone(a);a.id='any';b.id='hard';
       a.trigger.operations[0].press='any';b.trigger.operations[0].press='hard';config.gestures=[a,b];
   }],
-  ['short-long-overlap', config => { config.trackpad.thresholds.tapMaxMs=600; config.trackpad.thresholds.holdMs=250; }],
-  ['short-long-equal', config => { config.trackpad.thresholds.tapMaxMs=300; config.trackpad.thresholds.holdMs=300; }],
-  ['short-long-boundary', config => { config.trackpad.thresholds.tapMaxMs=300; config.trackpad.thresholds.holdMs=301; }],
   ['valid', (config) => config],
+  ['switcher-columns-low', (config) => { config.switcher.columns = 0; }],
+  ['switcher-columns-high', (config) => { config.switcher.columns = 13; }],
+  ['switcher-columns-max', (config) => { config.switcher.columns = 12; }],
+  ['switcher-rows-low', (config) => { config.switcher.rows = 0; }],
+  ['switcher-rows-high', (config) => { config.switcher.rows = 9; }],
+  ['switcher-rows-max', (config) => { config.switcher.rows = 8; }],
+  ['switcher-one-cell', (config) => {
+    config.switcher.columns = 1;
+    config.switcher.rows = 1;
+  }],
+  ['switcher-defaults', (config) => {
+    delete config.switcher.columns;
+    delete config.switcher.rows;
+  }],
+  ['switcher-card-size', (config) => { config.switcher.cardSize = 'huge'; }],
+  ['switcher-card-large', (config) => { config.switcher.cardSize = 'large'; }],
   ['blank-region-name', (config) => { config.trackpad.regions[0].name = ''; }],
-  ['float-threshold', (config) => { config.trackpad.thresholds.tapMaxMs = 300.5; }],
+  ['float-threshold', (config) => { config.trackpad.thresholds.multiTapMs = 300.5; }],
   ['trackpad-size', (config) => { config.trackpad.sizeMillimeters.width = 10; }],
   ['reserved-region-id', (config) => { config.trackpad.regions[0].id = 'any'; }],
   ['finger-range', (config) => { config.gestures[0].trigger.fingers = 0; }],

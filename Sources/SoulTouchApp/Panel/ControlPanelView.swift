@@ -23,6 +23,17 @@ struct ControlPanelView: View {
                 VStack(spacing: 0) {
                     PanelHeader(model: model, showAdvanced: $showAdvanced)
 
+                    if model.menuBarFallbackNotice {
+                        Banner(
+                            icon: "menubar.rectangle",
+                            tint: .orange,
+                            text: "菜单栏图标可能被刘海挡住，可用 ⌃⌥T 打开",
+                            actionTitle: "知道了"
+                        ) {
+                            model.dismissMenuBarFallbackNotice()
+                        }
+                    }
+
                     if model.externalChangePending {
                     Banner(
                         icon: "arrow.triangle.2.circlepath",
@@ -128,6 +139,7 @@ struct ControlPanelView: View {
     /// 顶部 Banner 约 40pt；从主区里让出来，保证页脚始终可见。
     private var bannerCount: Int {
         var count = 0
+        if model.menuBarFallbackNotice { count += 1 }
         if model.externalChangePending { count += 1 }
         if model.error != nil { count += 1 }
         return count

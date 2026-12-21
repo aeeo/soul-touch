@@ -131,19 +131,19 @@ final class OperationSequenceTests: XCTestCase {
         _ = r.updateSystemPress(deviceID: 1, stage: 2, timestamp: 0.15)
         XCTAssertEqual(r.handle(lift(0.2)), [.switcherCancelled, .recognized(bindingID: "local")])
     }
-    func testShortAndLongTimingIntervalsCannotOverlap() throws {
+    func testShortAndLongMeetAtHoldWithoutDeadZone() throws {
         var config = SoulTouchConfig.example
-        for (short, long) in [(600,250), (300,300)] {
-            config.trackpad.thresholds.tapMaxMs=short; config.trackpad.thresholds.holdMs=long
-            XCTAssertThrowsError(try ConfigValidator.validate(config))
-        }
-        config.trackpad.thresholds.tapMaxMs=300; config.trackpad.thresholds.holdMs=301
+        config.trackpad.thresholds.holdMs=500
         config.gestures=[binding("short", [.init()]), binding("long", [.init(long: true)])]
         XCTAssertNoThrow(try ConfigValidator.validate(config))
-        for (duration, expected) in [(0.3,"short"), (0.302,"long")] {
+        // 旧实现用 tapMaxMs/holdMs 两个阈值，中间 300–500ms 谁都不匹配；
+        // 现在短/长共用 holdMs 一条线，任何时长都恰好命中一条。
+        for (duration, expected) in [(0.2,"short"), (0.3,"short"), (0.4,"short"),
+                                     (0.499,"short"), (0.501,"long"), (0.8,"long")] {
             let r=GestureRecognizer(bindings: config.gestures, rules: GestureRules(trackpad: config.trackpad, minimumFingers: 1, enableOneFinger: true))
             _=r.handle(frame(0)); _=r.handle(frame(0.04))
-            XCTAssertEqual(r.handle(lift(duration)), [.recognized(bindingID: expected)])
+            XCTAssertEqual(r.handle(lift(duration)), [.recognized(bindingID: expected)],
+                           "时长 \(duration)s 应命中 \(expected)")
         }
     }
 

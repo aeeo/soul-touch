@@ -242,7 +242,6 @@ test('config_validate：区域越界、重复与重叠', async () => {
 
 test('config_validate：阈值范围与压力顺序', async () => {
   const cases = [
-    ['tapMaxMs', 700, 'trackpad.thresholds.tapMaxMs'],
     ['multiTapMs', 100, 'trackpad.thresholds.multiTapMs'],
     ['holdMs', 2000, 'trackpad.thresholds.holdMs'],
     ['swipeMillimeters', 2, 'trackpad.thresholds.swipeMillimeters'],

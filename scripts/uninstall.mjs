@@ -22,7 +22,7 @@ const APP_NAME = 'SoulTouch';
 const BUNDLE_ID = 'io.github.aeeo.SoulTouch';
 const DEFAULT_APP = '/Applications/SoulTouch.app';
 const SUPPORT_DIR = path.join(os.homedir(), 'Library', 'Application Support', 'soul-touch');
-// 顺序与 tools/mac-app-install.mjs 的 TCC_SERVICES 一致。
+// 与安装流程使用同一组 TCC 服务。
 const TCC_SERVICES = ['Accessibility', 'ScreenCapture'];
 const LSREGISTER =
   '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';

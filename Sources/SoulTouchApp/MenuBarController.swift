@@ -16,6 +16,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         var lastError: String?
         var multitouchRunning: Bool
         var deviceCount: Int32
+        /// `⌃⌥T` 注册失败（被占用或拿不到引用）：菜单第一项要给出提示。
+        var hotKeyConflict: Bool = false
     }
 
     var onOpenControlPanel: (() -> Void)?
@@ -47,6 +49,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     override init() {
         super.init()
+        // 系统会记住状态项被隐藏（⌘ 拖出菜单栏或异常布局）后的状态，重启也不恢复，
+        // 表现为图标永久消失、窗口高度为 0。本应用要求菜单栏常驻，每次启动都强制恢复。
+        statusItem.isVisible = true
         statusItem.button?.imageScaling = .scaleProportionallyDown
         statusItem.button?.toolTip = "SoulTouch"
         updateIcon()
@@ -58,6 +63,14 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         updateIcon()
     }
 
+    var isStatusItemHidden: Bool { !statusItem.isVisible }
+
+    /// 状态项尚无窗口时，给菜单栏布局最多两秒；明确隐藏则直接走兜底。
+    var isStatusItemClickable: Bool {
+        guard !isStatusItemHidden, let button = statusItem.button else { return false }
+        return button.window?.isVisible == true
+    }
+
     // MARK: - 菜单
 
     private func rebuildMenu() {
@@ -65,9 +78,16 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         menu.delegate = self
 
-        menu.addItem(info("SoulTouch \(state.version)"))
         menu.addItem(
-            action("打开控制面板", selector: #selector(didTapOpenControlPanel))
+            info(
+                PanelHotKey.menuTitle(
+                    version: state.version,
+                    registration: state.hotKeyConflict ? .failed(-1) : .registered
+                )
+            )
+        )
+        menu.addItem(
+            action("打开控制面板（\(PanelHotKey.display)）", selector: #selector(didTapOpenControlPanel))
         )
 
         let status = PanelStatus(
@@ -164,7 +184,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             symbol = "rectangle.3.group"
         }
 
-        let image = NSImage(
+        let normal = state.accessibility && state.configValid && state.gesturesEnabled
+        let custom = normal ? Bundle.main.image(forResource: "StatusTemplate") : nil
+        custom?.size = NSSize(width: 18, height: 18)
+        custom?.accessibilityDescription = "SoulTouch"
+        let image = custom ?? NSImage(
             systemSymbolName: symbol,
             accessibilityDescription: "SoulTouch"
         )

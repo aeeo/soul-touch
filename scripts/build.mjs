@@ -88,6 +88,12 @@ const configExample = path.join(root, 'config.example.json');
 if (fs.existsSync(configExample)) {
   fs.copyFileSync(configExample, path.join(resourcesPath, 'config.example.json'));
 }
+for (const name of ['StatusTemplate.png', 'StatusTemplate@2x.png']) {
+  const source = path.join(root, 'Resources', name);
+  if (fs.existsSync(source)) {
+    fs.copyFileSync(source, path.join(resourcesPath, name));
+  }
+}
 
 const signingArgs = distribution ? ['--options', 'runtime', '--timestamp'] : [];
 execFileSync('codesign', ['--force', '--sign', identity, ...signingArgs, appPath], { stdio: 'inherit' });

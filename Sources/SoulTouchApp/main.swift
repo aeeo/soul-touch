@@ -769,7 +769,7 @@ private func renderDemo(
     view.selectedIndex = selected
     view.wrap = wrap
     view.scrollMode = scrollMode
-    view.selectionPosition = Double(selected)
+    view.layout = SwitcherLayout(config: SwitcherConfig(), screenSize: (1512, 982))
 
     let cwd = URL(
         fileURLWithPath: FileManager.default.currentDirectoryPath,
@@ -812,14 +812,18 @@ private func runLiveDemo(
     let cards = DemoFixture.cards()
     let selected = min(max(selectedIndex, 0), cards.count - 1)
     let panel = SwitcherPanel()
+    let switcherLayout = SwitcherLayout(
+        config: SwitcherConfig(),
+        screenSize: (Double(screen.frame.width), Double(screen.frame.height))
+    )
     // 非激活 panel + orderFrontRegardless：只显示 HUD，不激活 App、不抢焦点。
     panel.show(
         cards: cards,
         selectedIndex: selected,
         wrap: wrap,
         scrollMode: scrollMode,
-        selectionPosition: Double(selected),
         position: position,
+        layout: switcherLayout,
         on: screen
     )
     guard panel.isVisible else {
@@ -832,8 +836,8 @@ private func runLiveDemo(
         )
     }
 
-    let layout = wrap ? "wrap" : "linear"
-    print("Showing switcher demo for 6s (\(selected + 1)/\(cards.count), \(layout), \(scrollMode.rawValue), \(position.rawValue)).")
+    let label = wrap ? "wrap" : "linear"
+    print("Showing switcher demo for 6s (\(selected + 1)/\(cards.count), \(label), \(scrollMode.rawValue), \(position.rawValue)).")
     DispatchQueue.main.asyncAfter(deadline: .now() + 6.0) {
         panel.hide()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
@@ -1068,7 +1072,7 @@ private func renderPreview(
     view.selectedIndex = selected
     view.wrap = wrap
     view.scrollMode = scrollMode
-    view.selectionPosition = Double(selected)
+    view.layout = SwitcherLayout(config: SwitcherConfig(), screenSize: (1512, 982))
 
     let cwd = URL(
         fileURLWithPath: FileManager.default.currentDirectoryPath,
@@ -1110,13 +1114,17 @@ private func runLivePreview(
     }
 
     let panel = SwitcherPanel()
+    let switcherLayout = SwitcherLayout(
+        config: SwitcherConfig(),
+        screenSize: (Double(screen.frame.width), Double(screen.frame.height))
+    )
     panel.show(
         cards: cards,
         selectedIndex: selectedIndex,
         wrap: wrap,
         scrollMode: scrollMode,
-        selectionPosition: Double(selectedIndex),
         position: position,
+        layout: switcherLayout,
         on: screen
     )
     guard panel.isVisible else {

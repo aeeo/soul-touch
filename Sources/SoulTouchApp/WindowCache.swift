@@ -26,6 +26,7 @@ enum WindowCardFactory {
             result.append(
                 SwitcherCard(
                     id: window.id,
+                    pid: window.pid,
                     appName: appName,
                     title: title,
                     icon: icon(for: window),

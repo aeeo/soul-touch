@@ -87,7 +87,6 @@
       }
     ],
     "thresholds": {
-      "tapMaxMs": 300,
       "multiTapMs": 300,
       "holdMs": 500,
       "swipeMillimeters": 6,
@@ -110,7 +109,12 @@
     "position": "center",
     "thumbnails": true,
     "includeMinimized": false,
-    "maxCards": 12
+    "maxCards": 12,
+    "showTitles": true,
+    "groupByApp": true,
+    "columns": 7,
+    "rows": 4,
+    "cardSize": "medium"
   },
   "gestures": [
     {

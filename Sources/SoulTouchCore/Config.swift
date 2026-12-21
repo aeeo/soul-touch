@@ -27,6 +27,13 @@ public enum SwitcherPosition: String, Codable, CaseIterable, Equatable {
     case bottom
 }
 
+/// 单张卡片的大/中/小档位。尺寸含标题行；卡片越小，同样屏幕能排下的行列越多。
+public enum SwitcherCardSize: String, Codable, CaseIterable, Equatable {
+    case small
+    case medium
+    case large
+}
+
 public enum GestureAxis: String, Codable, CaseIterable, Equatable {
     case horizontal
     case vertical
@@ -228,8 +235,8 @@ public struct TrackpadSize: Codable, Equatable {
 }
 
 public struct TrackpadThresholds: Codable, Equatable {
-    public var tapMaxMs: Int
     public var multiTapMs: Int
+    /// 短/长按压的分界线：未按满算短操作，按满算长操作。
     public var holdMs: Int
     public var swipeMillimeters: Int
     public var dragMillimeters: Int
@@ -242,7 +249,6 @@ public struct TrackpadThresholds: Codable, Equatable {
     public var pressureRawMax: Int
 
     public init(
-        tapMaxMs: Int = 300,
         multiTapMs: Int = 300,
         holdMs: Int = 500,
         swipeMillimeters: Int = 6,
@@ -254,7 +260,6 @@ public struct TrackpadThresholds: Codable, Equatable {
         palmTravelRatio: Double = 0.33,
         pressureRawMax: Int = 100
     ) {
-        self.tapMaxMs = tapMaxMs
         self.multiTapMs = multiTapMs
         self.holdMs = holdMs
         self.swipeMillimeters = swipeMillimeters
@@ -268,7 +273,7 @@ public struct TrackpadThresholds: Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case tapMaxMs, multiTapMs, holdMs, swipeMillimeters, dragMillimeters
+        case multiTapMs, holdMs, swipeMillimeters, dragMillimeters
         case pinchRatio, rotateDegrees, pressureLight, pressureHard
         case palmTravelRatio, pressureRawMax
     }
@@ -276,7 +281,6 @@ public struct TrackpadThresholds: Codable, Equatable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = TrackpadThresholds()
-        tapMaxMs = try container.decodeIfPresent(Int.self, forKey: .tapMaxMs) ?? defaults.tapMaxMs
         multiTapMs = try container.decodeIfPresent(Int.self, forKey: .multiTapMs) ?? defaults.multiTapMs
         holdMs = try container.decodeIfPresent(Int.self, forKey: .holdMs) ?? defaults.holdMs
         swipeMillimeters = try container.decodeIfPresent(Int.self, forKey: .swipeMillimeters) ?? defaults.swipeMillimeters
@@ -524,11 +528,21 @@ public struct SwitcherConfig: Codable, Equatable {
     public var stepMillimeters: Int
     public var quickFlick: Bool
     public var screen: SwitcherScreen
-    /// 纵向位置：顶部 / 居中 / 底部。
+    /// 纵向位置：顶部 / 居中 / 底部。仅单行模式有意义，多行占满高度后不再使用。
     public var position: SwitcherPosition
     public var thumbnails: Bool
     public var includeMinimized: Bool
     public var maxCards: Int
+    /// 是否在每张卡片下显示窗口标题（不只是选中那张）。
+    public var showTitles: Bool
+    /// 是否按应用分组：每行一个应用，应用可有多个窗口。
+    public var groupByApp: Bool
+    /// 同时可见的列数上限；实际值还会被屏幕 80% 宽 ÷ 卡片宽夹住。
+    public var columns: Int
+    /// 同时可见的行数上限；实际值还会被屏幕 70% 高 ÷ 卡片高夹住。
+    public var rows: Int
+    /// 单张卡片的大/中/小档位。
+    public var cardSize: SwitcherCardSize
 
     public init(
         scope: SwitcherScope = .appFirst,
@@ -540,7 +554,12 @@ public struct SwitcherConfig: Codable, Equatable {
         position: SwitcherPosition = .center,
         thumbnails: Bool = true,
         includeMinimized: Bool = false,
-        maxCards: Int = 12
+        maxCards: Int = 12,
+        showTitles: Bool = true,
+        groupByApp: Bool = true,
+        columns: Int = 7,
+        rows: Int = 4,
+        cardSize: SwitcherCardSize = .medium
     ) {
         self.scope = scope
         self.wrap = wrap
@@ -552,6 +571,11 @@ public struct SwitcherConfig: Codable, Equatable {
         self.thumbnails = thumbnails
         self.includeMinimized = includeMinimized
         self.maxCards = maxCards
+        self.showTitles = showTitles
+        self.groupByApp = groupByApp
+        self.columns = columns
+        self.rows = rows
+        self.cardSize = cardSize
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -565,6 +589,11 @@ public struct SwitcherConfig: Codable, Equatable {
         case thumbnails
         case includeMinimized
         case maxCards
+        case showTitles
+        case groupByApp
+        case columns
+        case rows
+        case cardSize
     }
 
     public init(from decoder: Decoder) throws {
@@ -579,6 +608,11 @@ public struct SwitcherConfig: Codable, Equatable {
         thumbnails = try container.decodeIfPresent(Bool.self, forKey: .thumbnails) ?? true
         includeMinimized = try container.decodeIfPresent(Bool.self, forKey: .includeMinimized) ?? false
         maxCards = try container.decodeIfPresent(Int.self, forKey: .maxCards) ?? 12
+        showTitles = try container.decodeIfPresent(Bool.self, forKey: .showTitles) ?? true
+        groupByApp = try container.decodeIfPresent(Bool.self, forKey: .groupByApp) ?? true
+        columns = try container.decodeIfPresent(Int.self, forKey: .columns) ?? 7
+        rows = try container.decodeIfPresent(Int.self, forKey: .rows) ?? 4
+        cardSize = try container.decodeIfPresent(SwitcherCardSize.self, forKey: .cardSize) ?? .medium
     }
 }
 
