@@ -1,11 +1,13 @@
 {
   "name": "soultouch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "A native macOS trackpad gesture editor and window switcher",
   "type": "module",
   "license": "AGPL-3.0-only",
-  "engines": { "node": ">=24.0.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/smoke.mjs && node --test scripts/uninstall.test.mjs",

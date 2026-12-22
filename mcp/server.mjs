@@ -8,7 +8,7 @@ import { serveStdio, toolsOf } from './stdio.mjs';
 
 await serveStdio({
   id: 'soul-touch',
-  version: '0.1.0',
+  version: '0.1.1',
   instructions: 'macOS 触控板手势与四指窗口切换器的配置和只读状态。写操作会改本机配置，改前先读当前值与校验结果。',
   tools: toolsOf(mod),
 });

@@ -25,7 +25,7 @@ export function toolsOf(mod) {
   return [];
 }
 
-export async function serveStdio({ id, serverName, version = '0.1.0', instructions = '', tools = [], onShutdown }) {
+export async function serveStdio({ id, serverName, version = '0.1.1', instructions = '', tools = [], onShutdown }) {
   if (!id) throw new Error('serveStdio: 缺 id');
   const list = (Array.isArray(tools) ? tools : []).filter((t) => {
     const ok = t && typeof t.name === 'string' && typeof t.handler === 'function';
