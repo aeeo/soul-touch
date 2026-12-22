@@ -1,6 +1,20 @@
-# SoulTouch
+# SoulTouch · 触控板增强工具
 
-SoulTouch 是一个原生 macOS 菜单栏工具。给触控板上的区域和手势绑定动作，或用四指横滑预览并切换窗口。
+给触控板不同区域绑定手势。四指滑动时，横向选窗口，纵向换应用，松手才切换。
+
+**macOS 15+** · [AGPL-3.0-only](LICENSE) · [灵魂软件工厂](https://soul.wamodel.com/)
+
+[从源码运行](#从源码运行) · [在线体验](https://soul.wamodel.com/#touch) · [提交需求](mailto:hearhear@foxmail.com)
+
+[![SoulTouch 网页交互演示（示例数据）](docs/demo.gif)](https://soul.wamodel.com/#touch)
+
+*动图取自网页演示，使用示例数据。点击图片可以亲自试用。*
+
+## 先试试窗口切换器
+
+四指横滑唤出切换器，保持接触来预览。每一行对应一个应用，左右选择同一应用的窗口，上下切换应用。松手激活选中的窗口，按 Esc 取消。
+
+还可以在控制面板划分触控区域，为不同手指数、轻点、长按或滑动组合绑定动作。例如，给角落和中央分别设置不同的快捷键。
 
 ## 从源码运行
 
@@ -37,6 +51,12 @@ swift run SoulTouch panel --demo
 
 退出菜单栏应用，移除放置的 `SoulTouch.app`。需要检查完整卸载流程时，可以先运行 `node scripts/uninstall.mjs --dry-run --app <你的 App 路径>`。卸载脚本默认保留配置。
 
-## 许可证
+## 反馈与许可
 
-SoulTouch 使用 MIT 许可证，见 [LICENSE](LICENSE)。触控板数据布局的字段参考了 [OpenMultitouchSupport](https://github.com/Kyome22/OpenMultitouchSupport)，其许可证见 [licenses/OpenMultitouchSupport.txt](licenses/OpenMultitouchSupport.txt)。
+欢迎把使用场景和想要的功能发到 [hearhear@foxmail.com](mailto:hearhear@foxmail.com)，我们会在当天答复。提交问题时请注明 macOS 版本，并移除日志中的个人信息。
+
+本项目以 [GNU AGPL v3.0 only](LICENSE)（`AGPL-3.0-only`）发布。Copyright © 2026 aeeo。
+
+保留[原有 MIT 许可声明](licenses/Original-MIT.txt)。
+
+触控板数据布局参考了 [OpenMultitouchSupport](https://github.com/Kyome22/OpenMultitouchSupport)，其[第三方许可](licenses/OpenMultitouchSupport.txt)保持不变。
