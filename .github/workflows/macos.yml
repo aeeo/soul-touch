@@ -3,6 +3,13 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: '要检出的 ref；release 调用时传 tag，留空用触发提交'
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -10,6 +17,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
