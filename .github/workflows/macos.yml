@@ -1,6 +1,8 @@
 name: macOS
 on:
+  # tag push 的测试由 Release workflow 调 reusable CI，不在这里重复跑。
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:
